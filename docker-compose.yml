@@ -1,0 +1,74 @@
+version: "3.8"
+services:
+    # Database service
+    database:
+      container_name: ${APP_CONTAINER_NAME}_db
+      image: postgres:11.0-alpine
+      volumes:
+        - ./db:/var/lib/postgresql/data
+      ports:
+        - $POSTGRESS_DB_PORT:5432
+      environment:
+        DEBUG: 'false'
+      env_file:
+        - .env
+      networks:
+        - shop_network
+
+    # PHP service
+    app:
+        build: ./php
+        container_name: ${APP_CONTAINER_NAME}_php
+        ports:
+            - $API_PORT:$API_PORT
+        working_dir: /var/www/shop
+        volumes:
+            - ./app:/var/www
+        env_file:
+            - .env
+        depends_on:
+            - database
+        networks:
+            - shop_network
+
+    # Nginx service
+    nginx:
+        image: nginx:alpine
+        container_name: ${APP_CONTAINER_NAME}_nginx
+        ports:
+            - $API_NGINX_PORT:80
+        volumes:
+            - ./app:/var/www
+            - ./nginx/conf.d/:/etc/nginx/conf.d/
+            - ./logs/nginx:/var/log/nginx
+        env_file:
+            - .env
+        depends_on:
+            - app
+        networks:
+            - shop_network
+
+    # Front service
+    # front:
+    #     build:
+    #       context: ./front
+    #       dockerfile: Dockerfile
+    #     container_name: ${APP_CONTAINER_NAME}_front
+    #     ports:
+    #         - 3847:$FRONT_PORT
+    #         - $FRONT_DEV_PORT:$FRONT_DEV_PORT
+    #     volumes:
+    #         - ./front/app/src:/app/src
+    #         - ./front/app/server.js:/app/server.js
+    #         - ./front/app/package.json:/app/package.json
+    #     restart: always
+    #     # command: npm run build && npm run start-server && tail -f /dev/null
+    #     command: npm run preview
+    #     env_file:
+    #         - .env
+    #     networks:
+    #         - ticket-app-network
+
+networks:
+    shop_network:
+        driver: bridge
