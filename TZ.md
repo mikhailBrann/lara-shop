@@ -100,3 +100,5 @@
 - price: decimal(10,2) (цена на момент заказа)
 - timestamps
 ```
+
+ссылка на статью по архитектуре [БД](https://unetway.com/blog/internet-magazin-laravel-primer-struktury-bazy-dannyx)
